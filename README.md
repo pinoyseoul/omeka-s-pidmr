@@ -1,5 +1,7 @@
 # EOSC PIDMR for Omeka S
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25638347.svg)](https://doi.org/10.5281/zenodo.25638347)
+
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Omeka S](https://img.shields.io/badge/Omeka%20S-%5E4.0.0-1f6feb.svg)](https://omeka.org/s/)
 [![EOSC PIDMR](https://img.shields.io/badge/EOSC-PIDMR%2050%2B%20Providers-339933.svg)](https://faircore4eosc.eu/eosc-core-components/eosc-pid-meta-resolver-pidmr)
