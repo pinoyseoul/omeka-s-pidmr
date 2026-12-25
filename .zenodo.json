@@ -1,0 +1,41 @@
+{
+  "title": "Pidmr for Omeka S: Vendor-Neutral EOSC PID Metaresolver Module",
+  "upload_type": "software",
+  "access_right": "open",
+  "language": "eng",
+  "license": "gpl-3.0-or-later",
+  "creators": [
+    {
+      "name": "Ang, Nash",
+      "affiliation": "OBRAA",
+      "orcid": "0009-0001-7920-4027"
+    }
+  ],
+  "description": "Museums, libraries, and digital humanities collections running Omeka S frequently reference external persistent identifiers across multiple registries without a unified resolution layer.\n\nPidmr is a vendor-neutral Omeka S module that connects collection items to the EOSC PID Metaresolver API with configurable timeout handling and optional custom resolver fallback, avoiding lock-in to any single provider.",
+  "keywords": [
+    "Omeka S",
+    "EOSC",
+    "PIDMR",
+    "GLAM",
+    "digital humanities",
+    "museums",
+    "archives",
+    "PHP"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/pinoyseoul/omeka-s-pidmr",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://omeka.org/s/",
+      "relation": "references"
+    },
+    {
+      "identifier": "https://api.pidmr.argo.grnet.gr/",
+      "relation": "references"
+    }
+  ],
+  "notes": "Compatible with Omeka S 4.x and PHP 8.1 through 8.3. Includes ready-to-install Pidmr.zip release asset. Archived in Software Heritage under Save Request #2804491."
+}
