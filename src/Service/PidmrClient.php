@@ -111,7 +111,6 @@ class PidmrClient
             foreach ($http_response_header as $headerLine) {
                 if (preg_match('/^HTTP\/\S+\s+(\d{3})/', $headerLine, $m)) {
                     $status = (int) $m[1];
-                    break;
                 }
             }
         }
@@ -125,9 +124,10 @@ class PidmrClient
      *
      * @return array{status: int, data: mixed}
      */
-    private function requestJson(string $path): array
+    private function requestJson(string $path, bool $tryNextOnNotFound = false): array
     {
         $lastStatus = 0;
+        $lastData = null;
         foreach ($this->baseUrls as $base) {
             if (!empty($this->unhealthyHosts[$base])) {
                 continue;
@@ -138,11 +138,21 @@ class PidmrClient
 
             if ($status >= 200 && $status < 300) {
                 $decoded = json_decode($body, true);
+                if ($tryNextOnNotFound && is_array($decoded) && empty($decoded)) {
+                    $lastStatus = $status;
+                    $lastData = $decoded;
+                    continue;
+                }
                 return ['status' => $status, 'data' => $decoded];
             }
 
             if ($status >= 400 && $status < 500) {
-                return ['status' => $status, 'data' => json_decode($body, true)];
+                $lastStatus = $status;
+                $lastData = json_decode($body, true);
+                if ($tryNextOnNotFound && ($status === 404 || $status === 406)) {
+                    continue;
+                }
+                return ['status' => $status, 'data' => $lastData];
             }
 
             // Trip in-process circuit breaker for this host on transport/TLS/5xx failure
@@ -150,7 +160,7 @@ class PidmrClient
             $lastStatus = $status;
         }
 
-        return ['status' => $lastStatus, 'data' => null];
+        return ['status' => $lastStatus, 'data' => $lastData];
     }
 
     /**
@@ -160,7 +170,7 @@ class PidmrClient
      */
     public function identifyWithStatus(string $text): array
     {
-        $res = $this->requestJson('/v2/providers/identify?text=' . rawurlencode(trim($text)));
+        $res = $this->requestJson('/v2/providers/identify?text=' . rawurlencode(trim($text)), true);
         if ($res['status'] >= 200 && $res['status'] < 300 && is_array($res['data'])) {
             return ['ok' => true, 'matches' => $res['data']];
         }
@@ -191,7 +201,7 @@ class PidmrClient
             . '&pidMode=' . rawurlencode($mode)
             . '&redirect=false';
 
-        $res = $this->requestJson($path);
+        $res = $this->requestJson($path, true);
         $status = $res['status'];
 
         if ($status >= 200 && $status < 300 && is_array($res['data']) && !empty($res['data']['url'])) {
@@ -309,8 +319,26 @@ class PidmrClient
             }
         }
 
-        // If PIDMR API answered cleanly with 0 VALID providers, skip unnecessary resolve() calls
+        // If PIDMR API answered cleanly with 0 VALID providers, still try direct canonical fallback if enabled
         if ($idResult['ok'] && !$hasValidMatch) {
+            if ($this->enableDirectFallback) {
+                $directLp = DirectFallbackResolver::resolve($clean, 'landingpage');
+                if ($directLp !== null) {
+                    $directMd = DirectFallbackResolver::resolve($clean, 'metadata');
+                    $directRs = DirectFallbackResolver::resolve($clean, 'resource');
+                    $bundle = [
+                        'pid' => $clean,
+                        'provider' => (string) ($directLp['provider'] ?? 'unknown'),
+                        'status' => 'FALLBACK',
+                        'fallback' => true,
+                        'landingpage' => $directLp['url'],
+                        'metadata' => $directMd['url'] ?? null,
+                        'resource' => $directRs['url'] ?? null,
+                    ];
+                    $this->writeCache($cacheKey, $bundle);
+                    return $bundle;
+                }
+            }
             $this->writeCache($cacheKey, null);
             return null;
         }

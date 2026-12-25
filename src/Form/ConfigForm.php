@@ -134,5 +134,6 @@ class ConfigForm extends Form
         $inputFilter = $this->getInputFilter();
         $inputFilter->add(['name' => 'pidmr_fallback_url', 'required' => false, 'allow_empty' => true]);
         $inputFilter->add(['name' => 'pidmr_custom_resolver_url', 'required' => false, 'allow_empty' => true]);
+        $inputFilter->add(['name' => 'pidmr_properties', 'required' => false, 'allow_empty' => true]);
     }
 }

@@ -86,6 +86,15 @@ class Module extends AbstractModule
         ] as $key) {
             $settings->delete($key);
         }
+
+        // Remove temporary file cache created by PidmrClient
+        $cacheDir = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'omeka-s-pidmr-cache';
+        if (is_dir($cacheDir)) {
+            foreach (glob($cacheDir . DIRECTORY_SEPARATOR . '*.json') ?: [] as $file) {
+                @unlink($file);
+            }
+            @rmdir($cacheDir);
+        }
     }
 
     public function attachListeners(SharedEventManagerInterface $sharedEventManager)
@@ -197,6 +206,29 @@ class Module extends AbstractModule
 
         $seen = [];
         $results = [];
+
+        // 1. Interop with omeka-s-modules/PersistentIdentifiers (pid_items) if installed
+        try {
+            $api = $services->get('Omeka\ApiManager');
+            $pidItems = $api->search('pid_items', ['item_id' => $item->id()])->getContent();
+            if (is_array($pidItems)) {
+                foreach ($pidItems as $pidItem) {
+                    if (is_object($pidItem) && method_exists($pidItem, 'pid')) {
+                        $officialPid = trim((string) $pidItem->pid());
+                        if ($officialPid !== '' && !isset($seen[$officialPid])) {
+                            $seen[$officialPid] = true;
+                            $bundle = $client->resolveAllModes($officialPid);
+                            if ($bundle !== null) {
+                                $bundle['property'] = 'PersistentIdentifiers';
+                                $results[] = $bundle;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // PersistentIdentifiers module not installed; continue to metadata properties
+        }
 
         foreach ($terms as $term) {
             $values = $item->value($term, ['all' => true]);

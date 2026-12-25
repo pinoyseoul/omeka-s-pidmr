@@ -80,14 +80,31 @@ assertSameValue(
     'bare Handle root resolves ISAN canonically'
 );
 
-// 5. Explicit 406 is preserved without masking via fallback
+// 5. Explicit 406 on primary tries configured custom resolver before returning null
 $client406 = new PidmrClient(
     ['https://pidmr.example'],
     5,
     true,
     static fn (): array => ['status' => 406, 'body' => json_encode(['message' => 'Not supported'])]
 );
-assertSameValue(null, $client406->resolve('10.5281/zenodo.11192206', 'metadata'), 'preserves explicit 406 without fallback');
+assertSameValue(null, $client406->resolve('10.5281/zenodo.11192206', 'metadata'), 'preserves explicit 406 when single host rejects');
+
+$customHits = 0;
+$clientCustomFailover = new PidmrClient(
+    ['https://pidmr-primary.example', 'https://custom-resolver.example'],
+    5,
+    true,
+    static function (string $url) use (&$customHits): array {
+        if (str_starts_with($url, 'https://pidmr-primary.example')) {
+            return ['status' => 406, 'body' => json_encode(['message' => 'Not supported'])];
+        }
+        $customHits++;
+        return ['status' => 200, 'body' => json_encode(['url' => 'https://obraa.org/dx/ark:35919/p1demo'])];
+    }
+);
+$resCustom = $clientCustomFailover->resolve('ark:35919/p1demo', 'landingpage');
+assertSameValue('https://obraa.org/dx/ark:35919/p1demo', $resCustom['url'] ?? null, 'fails over to custom resolver when primary returns 406');
+assertSameValue(1, $customHits, 'custom resolver called after primary 406');
 
 // 6. Network / TLS error falls back cleanly across hosts and then direct resolver
 $hostsHit = [];
