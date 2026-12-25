@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Pidmr for Omeka S: Vendor-Neutral EOSC PID Metaresolver Module"
+authors:
+  - family-names: "Ang"
+    given-names: "Nash"
+    affiliation: "OBRAA"
+    orcid: "https://orcid.org/0009-0001-7920-4027"
+repository-code: "https://github.com/pinoyseoul/omeka-s-pidmr"
+license: "GPL-3.0-or-later"
+keywords:
+  - "Omeka S"
+  - "EOSC"
+  - "PIDMR"
+  - "GLAM"
+  - "digital humanities"
+  - "museums"
+  - "archives"
+  - "PHP"
