@@ -1,0 +1,25 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "type": "SoftwareSourceCode",
+  "applicationCategory": "Omeka S Module - EOSC PIDMR",
+  "codeRepository": "https://github.com/pinoyseoul/omeka-s-pidmr",
+  "issueTracker": "https://github.com/pinoyseoul/omeka-s-pidmr/issues",
+  "description": "Vendor-neutral Omeka S 4.x module connecting Omeka S items to the EOSC PID Meta Resolver (PIDMR) across 50+ persistent identifier systems with FAIR Signposting and resilient direct fallback.",
+  "keywords": [
+    "Omeka S",
+    "PIDMR",
+    "EOSC",
+    "FAIRCORE4EOSC",
+    "Persistent Identifiers",
+    "GLAM",
+    "Cultural Heritage",
+    "FAIR Signposting",
+    "PHP"
+  ],
+  "license": "https://spdx.org/licenses/GPL-3.0-or-later",
+  "name": "omeka-s-pidmr",
+  "programmingLanguage": "PHP",
+  "runtimePlatform": "Omeka S ^4.0.0 / PHP 8.1+",
+  "version": "0.1.0",
+  "developmentStatus": "active"
+}

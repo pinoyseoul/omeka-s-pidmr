@@ -1,0 +1,35 @@
+<?php
+/** @var array<int, array<string, mixed>> $resolved */
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+?>
+<div class="pidmr-resolved-identifiers property">
+    <h4><?php echo $escape($this->translate('Persistent Identifiers (EOSC PIDMR)')); ?></h4>
+    <div class="values">
+        <?php foreach ($resolved as $entry): ?>
+            <div class="value pidmr-entry">
+                <strong><?php echo $escape((string) $entry['pid']); ?></strong>
+                <span class="pidmr-provider">
+                    (<?php echo $escape((string) $entry['provider']); ?>)
+                </span>
+                <span class="pidmr-links">
+                    <?php if (!empty($entry['landingpage'])): ?>
+                        <a href="<?php echo $escapeAttr((string) $entry['landingpage']); ?>" target="_blank" rel="noopener noreferrer">
+                            <?php echo $escape($this->translate('Landing Page')); ?>
+                        </a>
+                    <?php endif; ?>
+                    <?php if (!empty($entry['metadata'])): ?>
+                        | <a href="<?php echo $escapeAttr((string) $entry['metadata']); ?>" target="_blank" rel="noopener noreferrer">
+                            <?php echo $escape($this->translate('Metadata')); ?>
+                        </a>
+                    <?php endif; ?>
+                    <?php if (!empty($entry['resource'])): ?>
+                        | <a href="<?php echo $escapeAttr((string) $entry['resource']); ?>" target="_blank" rel="noopener noreferrer">
+                            <?php echo $escape($this->translate('Resource')); ?>
+                        </a>
+                    <?php endif; ?>
+                </span>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</div>
